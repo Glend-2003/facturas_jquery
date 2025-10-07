@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facturas</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+</head>
+
+<body>
+
+
+    <!-- MENU PRINCIPAL -->
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">Facturas</a>
+            <div class="">
+                <div class="navbar-nav">
+                    <a class="nav-link" href="index.html">Crear Factura</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- FORMULARIO -->
+
+    <form class="my-4" action="" method="post">
+
+        <div class="container">
+
+            <div class="row">
+
+                <div class="col-sm-4">
+
+                    <!-- CABECERA DE LA FACTURA -->
+
+                    <div class="card shadow mt-4">
+
+                        <div class="card-body">
+
+                            <div class="my-3">
+                                <label for="">Fecha</label>
+                                <input type="date" class="form-control" name="fecha">
+                            </div>
+
+                            <div class="my-3">
+                                <label for="">Cliente</label>
+                                <input type="text" class="form-control" name="cliente">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- AGREGAR DETALLES A LA FACTURA -->
+
+                    <div class="card shadow mt-4 border-dark">
+
+                        <div class="card-body">
+
+                            <div class="my-3">
+                                <label for="">Descripción</label>
+                                <input id="descripcion" type="text" class="form-control">
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col">
+                                    <label for="">Cantidad</label>
+                                    <input id="cantidad" type="number" class="form-control">
+                                </div>
+
+                                <div class="col">
+                                    <label for="">Precio</label>
+                                    <input id="precio" type="number" class="form-control">
+                                </div>
+
+                            </div>
+
+                            <div class="mt-3 d-flex justify-content-between items-align-center">
+                                <h4>Subtotal <span id="subtotal">0</span></h4>
+                                <button type="button" id="add_detalle" class="btn btn-outline-primary">Agregar</button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-sm-8">
+
+                    <!-- TABLA CON LAS LÍNEAS DE DETALLE -->
+
+                    <div class="card mt-4 shadow border-dark">
+
+                        <div class="card-body">
+
+                            <table id="tabla_detalles" class="table table-bordered table-hover">
+
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Descripción</th>
+                                        <th>Cantidad</th>
+                                        <th>Precio</th>
+                                        <th>Subtotal</th>
+                                        <th>Eliminar</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                   
+
+                                   
+                                </tbody>
+
+                            </table>
+
+                            <hr>
+
+                            <div class="mt-4">
+                                <div class="d-flex justify-content-end">
+                                    <h4>Total <span class="badge bg-danger" id="total">0</span></h4>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Botones generales para administrar la factura -->
+
+            <hr>
+
+            <input type="hidden" name="detalles" id="detalles">
+
+            <div class="d-flex justify-content-end">
+                <button class="btn btn-success" type="submit">Guardar</button>
+            </div>
+
+
+        </div>
+
+
+    </form>
+
+    <script src="js/jquery-3.7.1.min.js"></script>
+    <script src="js/jquery-ui.min.js"></script>
+
+
+    <script>
+        var detalles = [];
+        var id = 1;
+
+
+        data_test();
+        set_tabla_detalles();
+
+        function data_test(){
+            add_detalle({descripcion:"Producto 1", cantidad:2, precio:50});
+            add_detalle({descripcion:"Producto 2", cantidad:1, precio:150});
+            add_detalle({descripcion:"Producto 3", cantidad:4, precio:25});
+   
+        }
+
+        function add_detalle(item) {
+            item.id = id++;
+            detalles.push(item);
+
+        }
+
+        function remove_detalle(id) {
+            let index = detalles.findIndex(item => item.id === id)  
+            detalles.splice(index, 1);
+       
+        }
+
+        function get_total() {
+            let total = 0;
+            detalles.forEach(function(item) {
+                total += item.cantidad * item.precio;
+            });
+            return total;
+        }
+
+        function set_tabla_detalles() {
+
+            $("#tabla_detalles tbody").empty();
+
+            detalles.forEach(function(item) {
+                let tr = `<tr>
+                            <td>${item.id}</td>
+                            <td>${item.descripcion}</td>
+                            <td>${item.cantidad}</td>
+                            <td>${item.precio}</td>
+                            <td>${item.cantidad * item.precio}</td>
+                            <td><button data-id="${item.id}" class="btn btn-sm btn-danger delete_detalle type=button">X</button></td>
+                            </tr>`;
+
+                $('#tabla_detalles tbody').append(tr);
+
+            });
+            let total = get_total();    
+            $('#total').html(total);
+
+            let json_detalles = JSON.stringify(detalles);
+            $('#detalles').val(json_detalles);
+        }
+
+        $(document).on('click', '#add_detalle', function(e) {
+            
+            let descripcion = $('#descripcion').val();
+            let cantidad = parseInt($('#cantidad').val());
+            let precio = parseFloat($('#precio').val());
+
+            let detalle = {
+                id:1,
+                descripcion: descripcion,
+                precio: precio,
+                cantidad: cantidad
+            }
+
+            add_detalle(detalle);
+
+            set_tabla_detalles();
+         });
+
+        $(document).on('click', '.delete_detalle', function(e) {
+            let id = $(this).data('id');
+            console.log(id);
+            remove_detalle(id);
+            set_tabla_detalles();
+         });
+
+
+        $(document).on('keyup change', '#cantidad, #precio', function(e) {
+
+            let cantidad = $('#cantidad').val();
+            let precio = $('#precio').val();
+
+            let subtotal = cantidad * precio;
+
+            $('#subtotal').html(subtotal);
+         });
+
+
+
+    </script>
+</body>
+
+</html>
